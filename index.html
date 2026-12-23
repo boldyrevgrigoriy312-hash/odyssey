@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#05070c"><title>ODYSSEY — Атлас Солнечной системы</title>
+<link href="./vendor/fonts/fonts.css" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2ede7;--dim:#a69e96;--hair:rgba(255,255,255,.15);--panel:rgba(8,8,9,.96)}*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#030305;color:var(--ink);font-family:Arial,sans-serif}button{font:inherit;cursor:pointer}#scene{position:fixed;inset:0}canvas{display:block}.vignette{pointer-events:none;position:fixed;inset:0;z-index:1;background:linear-gradient(90deg,#020305dd 0%,rgba(2,3,5,.55) 18%,transparent 40%,transparent 72%,rgba(2,3,5,.45) 100%),radial-gradient(ellipse at 64% 52%,transparent 34%,rgba(2,2,3,.28) 70%,rgba(2,2,3,.7) 100%)}.noise{pointer-events:none;position:fixed;inset:0;z-index:4;opacity:.08;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.2' filter='url(%23n)'/%3E%3C/svg%3E")}
+header{position:fixed;z-index:10;top:0;left:0;right:0;height:78px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(24px,4vw,68px);border-bottom:1px solid rgba(255,255,255,.12);background:rgba(3,4,7,.22);backdrop-filter:blur(10px)}.brand{font-weight:700;letter-spacing:.38em;font-size:14px;display:flex;align-items:center;gap:18px}.mark{width:38px;height:38px;border-radius:50%;border:1.4px solid white;position:relative;transform:rotate(-25deg)}.mark:before{content:'';position:absolute;border:1.2px solid white;border-radius:50%;width:46px;height:12px;top:11px;left:-5px}.mark:after{content:'';position:absolute;top:11px;left:9px;border-radius:50%;width:8px;height:8px;background:white}.outline{background:none;color:#f6f0e9;border:1px solid rgba(255,255,255,.28);padding:12px 16px;font:10px 'DM Mono',monospace;letter-spacing:.18em;text-transform:uppercase;transition:.3s}.outline:hover,.cta:hover,.focus-return:hover{background:#eeeae4;color:#090909}
+aside{position:fixed;z-index:5;left:5.2%;top:45%;width:min(34vw,470px);transform:translateY(-30%);transition:opacity .4s,transform .55s}.eyebrow,.meta,.rail-title,.timeline{font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.19em;font-size:10px}.eyebrow{color:#cfac97;display:flex;align-items:center;gap:14px}.eyebrow:before{content:'';width:30px;height:1px;background:currentColor}aside .eyebrow:empty, aside .subtitle:empty, aside .data-grid:empty{display:none}h1{font:400 clamp(70px,8vw,160px)/.88 Georgia,serif;letter-spacing:-.065em;margin:0 0 28px}h1 span{display:block;font:400 .48em/1 Georgia,serif;letter-spacing:.12em;color:#d0c8be;margin-top:20px}.subtitle{font-size:13px;line-height:1.9;color:#b2aaa3;max-width:320px;margin:0 0 34px}.data-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 14px;border-top:1px solid rgba(255,255,255,.2);padding-top:28px}.meta{color:#98908b;font-size:9px}.data-grid strong,.detail-stats b{display:block;font-size:14px;margin-top:9px;font-weight:500}.cta{border:1px solid rgba(217,212,206,.35);color:white;background:rgba(21,19,19,.32);text-transform:uppercase;letter-spacing:.14em;font-family:'DM Mono',monospace;font-size:10px;padding:16px 20px;margin-top:31px;display:flex;align-items:center;gap:30px;transition:.3s}.cta span{font-size:18px}
+.right-rail{position:fixed;z-index:8;top:50%;right:clamp(24px,4vw,68px);transform:translateY(-50%);display:flex;align-items:flex-end;flex-direction:column;gap:16px;transition:opacity .35s}.rail-title{margin-bottom:14px;color:#cab8ac}.planet-btn{display:flex;gap:17px;align-items:center;background:none;border:0;padding:2px 0;color:#ada29a;font:10px 'DM Mono',monospace;letter-spacing:.21em;text-transform:uppercase;transition:.3s}.planet-btn:hover,.planet-btn.active{color:white}.planet-btn i{width:4px;height:4px;background:#968b83;border-radius:50%}.planet-btn.active i{width:6px;height:6px;background:#ebc9ac;box-shadow:0 0 14px #e2b390}
+.bottom{position:fixed;z-index:6;bottom:30px;right:clamp(24px,4vw,68px);display:flex;align-items:end;justify-content:flex-end}.bottom-controls{display:flex;align-items:center;gap:8px}.round{background:rgba(6,6,7,.55);border:1px solid rgba(255,255,255,.22);color:white;width:44px;height:44px}.round:hover{background:rgba(255,255,255,.12)}.timeline{display:flex;align-items:center;gap:15px;margin-left:13px;color:#aba39e}.timeline input{accent-color:#e8c6ad;width:90px}
+.details{position:fixed;z-index:7;left:0;top:78px;bottom:0;width:clamp(420px,36vw,680px);background:linear-gradient(90deg,rgba(7,7,7,.98),rgba(10,9,9,.96) 84%,rgba(12,11,11,.91));border-right:1px solid rgba(255,255,255,.1);padding:8vh clamp(38px,5vw,90px) 9vh;display:flex;flex-direction:column;justify-content:space-around;transition:transform .7s cubic-bezier(.22,1,.36,1),opacity .4s}.details.hidden{transform:translateX(-100%);opacity:0;pointer-events:none}.details .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto}.details h2{font:400 clamp(68px,7vw,136px)/.94 Georgia,serif;letter-spacing:-.075em;margin:30px 0 38px}.details p{color:#b9b1aa;font-size:13px;line-height:2.03;max-width:370px;margin:0 0 48px}.detail-stats{display:grid;grid-template-columns:1fr 1fr;gap:32px 18px;border-top:1px solid rgba(255,255,255,.16);padding-top:32px;margin-top:auto}.detail-stats b{color:#ece5df;font-size:16px}.x{border:0;background:transparent;color:#dfd5ca;font-size:24px}.focus-back{position:fixed;z-index:12;left:clamp(28px,5vw,90px);bottom:30px;opacity:0;pointer-events:none;transition:opacity .3s}.focus-return{font:10px 'DM Mono',monospace;letter-spacing:.12em;border:1px solid rgba(223,208,192,.42);background:#111010;color:#eee8e2;padding:16px 20px;cursor:pointer;transition:.3s}.focus-return small{margin-left:23px;opacity:.55}
+body.focus .focus-back{opacity:1;pointer-events:auto}body.focus aside{display:none}body.focus .details{z-index:7}.loading{position:fixed;inset:0;background:#060607;z-index:30;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:opacity .8s}.loading.done{opacity:0;pointer-events:none}.load-track{margin-top:28px;width:180px;height:1px;background:#444}.load-track div{background:#e6c6b0;width:0;height:1px;transition:width .6s}.loading p{font:10px 'DM Mono',monospace;letter-spacing:.17em;color:#a69d96;margin-top:20px}
+#assetWarning{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);z-index:40;background:#441e1bee;border:1px solid #e69586;color:#fff3ee;font:12px Arial,sans-serif;padding:13px 18px;max-width:90vw}#assetWarning[hidden]{display:none}
+@media(max-width:950px){header{height:73px;padding:0 22px}.brand{font-size:13px;gap:13px}.mark{transform:scale(.7) rotate(-25deg)}aside{left:24px;top:42%;width:280px}h1{font-size:65px}.data-grid{gap:12px}.right-rail{right:18px;gap:12px}.planet-btn{font-size:9px}.details{top:73px;width:min(450px,65vw);padding:35px}.details h2{font-size:63px}.bottom{right:18px;bottom:18px}.focus-back{left:35px;bottom:22px}}
+@media(max-width:650px){aside{left:20px;top:37%;width:240px}h1{font-size:54px}.subtitle{font-size:11px}.data-grid{display:none}.right-rail{bottom:90px;top:auto;transform:none;gap:6px}.rail-title{display:none}.details{top:73px;width:100%;padding:30px}.details h2{font-size:57px}.details p{font-size:12px;margin-bottom:24px}.detail-stats{gap:15px;padding-top:18px}.focus-back{left:25px;bottom:17px}.bottom{bottom:16px}.timeline{display:none}body.focus .bottom{display:none}body.focus .right-rail{display:none}}
+
+.planet-labels{position:fixed;inset:0;pointer-events:none;z-index:3}
+.orbital-label{position:absolute;transform:translate(-50%,0);padding:5px 9px;border:1px solid rgba(230,220,205,.22);background:rgba(5,7,11,.8);backdrop-filter:blur(7px);font:9px 'DM Mono',monospace;letter-spacing:.12em;text-transform:uppercase;color:#e4dfd7;white-space:nowrap;pointer-events:auto;cursor:pointer;transition:background .2s}
+.orbital-label:hover{background:rgba(180,145,110,.26);border-color:rgba(255,225,190,.5)}
+body.focus .orbital-label{display:none!important}
+.orbital-label{color:#f9f3ea!important;font-weight:600!important;text-shadow:0 2px 8px #000,0 0 12px #000!important;opacity:1!important}body:not(.focus) .orbital-label{display:block}
+
+/* V11 — editorial planet viewport and long-form dossier */
+.details{width:38%;min-width:440px;max-width:690px;padding:35px clamp(30px,4.2vw,76px) 16px;justify-content:flex-start;gap:10px;background:linear-gradient(90deg,rgba(7,7,9,.99),rgba(11,10,12,.975) 87%,rgba(13,11,13,.96));}
+.details .top{flex:0 0 auto;margin-bottom:22px;}
+.detail-scroll{min-height:0;overflow-y:auto;overflow-x:hidden;padding-right:20px;scrollbar-width:thin;scrollbar-color:#806e63 transparent;}
+.detail-index{font:10px 'DM Mono',monospace;letter-spacing:.19em;color:#85766c;padding-bottom:8px;}
+.details h2{font-size:clamp(62px,6.4vw,112px);margin:16px 0 17px;line-height:1.03;overflow-wrap:anywhere;}
+.detail-type{font:11px 'DM Mono',monospace;letter-spacing:.16em;text-transform:uppercase;color:#d9a986;margin-bottom:26px;}
+.details p.detail-lead{font-size:14px;line-height:1.9;max-width:100%;margin:0 0 24px;color:#e0d9d2;}
+.detail-section{border-top:1px solid rgba(255,255,255,.18);padding-top:23px;margin-bottom:29px;}
+.detail-section>span{display:block;font:10px 'DM Mono',monospace;letter-spacing:.15em;color:#a99a8b;margin-bottom:18px;}
+.detail-section .detail-stats{margin:0;border:0;padding:0;gap:24px 12px;}
+.detail-section>p{font-size:13px;line-height:1.95;color:#b6aea7;margin:0;max-width:100%;}
+.feature{display:flex;gap:20px;align-items:baseline;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.feature span{font:10px 'DM Mono',monospace;color:#a58c7a;}
+.feature p{margin:0!important;line-height:1.65!important;font-size:12px!important;color:#d5cac1!important;}
+body.focus .right-rail{opacity:0;pointer-events:none}body.focus .bottom{opacity:.55}
+@media(max-width:950px){.details{width:46%;min-width:365px;padding:26px}.details h2{font-size:65px}}
+@media(max-width:650px){.details{width:100%;min-width:0;max-width:none;padding:25px}.details h2{font-size:56px}}
+
+/* V12: unblocked editorial dossier with fixed, always-visible return in header */
+.focus-back{display:none!important}
+body.focus .bottom{opacity:0;pointer-events:none}
+.details{padding-bottom:28px}
+.details .top{position:relative}
+.details p.detail-lead{line-height:1.85}
+.detail-section{margin-bottom:33px}
+.detail-section>p{line-height:1.85;font-size:13px}
+.detail-scroll{padding-bottom:28px;overscroll-behavior:contain}
+@media(max-width:650px){.details{background:#090909f7}body.focus .bottom{display:none}}
+
+/* V13 — cinematic photographic editorial dossier */
+.details{isolation:isolate;padding:26px 0 28px;width:clamp(440px,39vw,720px);background:#070709;overflow:hidden;gap:0}
+.detail-visual{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:50% 0%;filter:saturate(.94);opacity:.94;pointer-events:none;transition:background-image .35s}
+.detail-wash{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,rgba(4,4,6,.96) 0%,rgba(4,4,6,.82) 46%,rgba(4,4,6,.20) 100%),linear-gradient(180deg,rgba(4,4,6,.1) 0%,rgba(4,4,6,.64) 42%,rgba(4,4,6,.97) 83%)}
+.details .top{padding:0 clamp(32px,4vw,72px);margin:0;flex-shrink:0}
+.details h2{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(64px,6vw,112px);line-height:1.02;margin:74px 0 10px;letter-spacing:-.07em;overflow-wrap:normal}
+.detail-type{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;color:#c0ab9a;margin-bottom:60px}
+.detail-scroll{padding:0 clamp(32px,4vw,72px) 40px;flex:1;scrollbar-width:thin;scrollbar-color:#7d7167 transparent;overflow:auto;overscroll-behavior:contain}
+.editorial-story p{font:400 14px/1.85 Manrope,Arial,sans-serif;letter-spacing:0;color:#e2dbd5;max-width:490px;margin:0 0 25px;text-shadow:0 1px 12px #0009}
+.editorial-story p:first-child{font-size:15px;color:#f1eae3}
+.details .detail-stats{margin:38px 0 0;padding:27px 0 0;border-top:1px solid rgba(255,255,255,.25);grid-template-columns:1fr 1fr}
+.detail-stats .meta{font-size:9px;color:#a6a09b;letter-spacing:.08em}.detail-stats b{font-size:14px;color:#f4eee6}
+body.focus .right-rail{display:none}
+@media(max-width:980px){.details{width:48%;min-width:380px}.details h2{font-size:66px}.detail-scroll{padding-left:28px;padding-right:28px}.details .top{padding-left:28px;padding-right:28px}.editorial-story p{font-size:13px}}
+@media(max-width:650px){.details{width:100%;min-width:0}.details h2{font-size:58px;margin-top:50px}.detail-type{margin-bottom:35px}.editorial-story p{font-size:13px}}
+
+/* V14 – generated planet illustrations and long-form editorial reading */
+.details { width:clamp(460px,40.5vw,740px); padding:23px 0 20px; background:#08090b; }
+.details .detail-visual { opacity:1; background-size:cover; background-position:57% 40%; filter:saturate(.89) brightness(.82); }
+.details .detail-wash { background:linear-gradient(90deg,rgba(3,5,8,.88) 0%,rgba(3,5,8,.68) 55%,rgba(3,5,8,.54) 100%),linear-gradient(180deg,rgba(3,5,8,.38) 0%,rgba(3,5,8,.61) 35%,rgba(3,5,8,.91) 76%,rgba(3,5,8,.97) 100%); }
+.details .top { position:relative; padding:0 clamp(36px,4vw,75px); }
+.detail-scroll { position:relative; padding:0 clamp(36px,4vw,75px) 50px; }
+.details h2 { font-size:clamp(62px,6vw,104px); margin:48px 0 8px; text-shadow:0 3px 24px rgba(0,0,0,.9); }
+.detail-type { color:#d8c7b9; margin-bottom:42px; }
+.editorial-story p { color:#f3eee8; font-family:Manrope,Arial,sans-serif; font-size:15px; font-weight:500; line-height:1.85; text-shadow:0 2px 9px #000,0 0 21px #000; margin-bottom:23px; max-width:510px; }
+.editorial-story p:first-child { font-size:16px; color:#fff; }
+.detail-stats { background:rgba(2,4,6,.28); border-top:1px solid rgba(255,255,255,.34)!important; }
+.detail-stats b { font-size:15px; font-weight:650; text-shadow:0 1px 5px #000; }
+@media(max-width:1024px){.details{width:49%;min-width:405px}.editorial-story p{font-size:14px}}
+@media(max-width:650px){.details{width:100%;min-width:0}.editorial-story p{font-size:14px}.detail-scroll{padding:0 24px 45px}.details .top{padding:0 24px}.details .detail-visual{background-position:62% 50%}}
+/* Never leave the splash screen stuck if a module fails to load. */
+.loading.error { background:#08090e; }
+.loading.error .load-track{display:none}
+.loading.error p{max-width:570px;line-height:1.9;text-align:center;color:#f2d8d0;letter-spacing:.06em;font-size:12px;padding:0 24px}
+
+/* v15 · mission gallery, deliberately inherits the established ODYSSEY editorial language */
+.header-actions{display:flex;align-items:center;gap:12px}.mission-open{border-color:#ceb39888;color:#f3e7db}.mission-open span{font-size:15px;margin-left:12px}
+.mission-panel{position:fixed;top:78px;bottom:0;left:0;width:clamp(440px,40.5vw,740px);background:#08090b;z-index:11;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid #ffffff26;transition:transform .75s cubic-bezier(.22,1,.36,1),opacity .5s}
+.mission-panel.hidden{opacity:0;transform:translateX(-105%);pointer-events:none}.mission-cover{position:absolute;inset:0;z-index:-2;background-size:cover;background-position:53% 45%;filter:brightness(.7) saturate(.7);transition:background-image .3s}
+.mission-gradient{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#050609f5 0%,#07080bce 62%,#08090ab0),linear-gradient(180deg,#04060899,#050608d9 50%,#030407f9)}
+.mission-top{display:flex;align-items:center;justify-content:space-between;padding:26px clamp(32px,4vw,74px) 0;flex-shrink:0;font:10px 'DM Mono',monospace;letter-spacing:.19em;color:#d1bdab}
+.mission-top button{background:none;border:0;color:#fff;font-size:26px}.mission-scroll{overflow:auto;overscroll-behavior:contain;padding:62px clamp(32px,4vw,74px) 56px;scrollbar-width:thin;scrollbar-color:#887767 #0000}
+.mission-index,.mission-subtitle{font:10px 'DM Mono',monospace;letter-spacing:.17em;color:#c4b8ab;text-transform:uppercase}.mission-panel h2{font:400 clamp(62px,6.5vw,110px)/.99 Georgia,serif;letter-spacing:-.06em;margin:24px 0 15px;word-break:break-word}
+.mission-subtitle{margin-bottom:40px}.mission-copy p{font:500 14px/1.9 Manrope,Arial,sans-serif;color:#eee9e3;max-width:520px;margin:0 0 24px;text-shadow:0 2px 15px #000}
+.mission-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:22px 12px;border-top:1px solid #ffffff48;padding-top:26px;margin-top:30px}.mission-facts span{font:10px 'DM Mono',monospace;color:#b5a99e;text-transform:uppercase;letter-spacing:.1em}.mission-facts strong{display:block;font:500 15px Manrope,Arial,sans-serif;color:white;margin-top:8px}
+.mission-destination{display:flex;justify-content:space-between;align-items:center;gap:16px;border:1px solid #dac3ae78;background:#ffffff0b;color:#f9efe3;font:10px 'DM Mono',monospace;letter-spacing:.12em;padding:16px 19px;margin-top:36px;width:100%;cursor:pointer}.mission-destination:hover{background:#e6d8c5;color:#101010}.mission-source{font:10px/1.7 'DM Mono',monospace;color:#88817d;margin-top:26px}
+.mission-rail{position:fixed;right:clamp(24px,4vw,68px);top:46%;transform:translateY(-50%);z-index:12;display:flex;flex-direction:column;align-items:flex-end;gap:15px}.mission-rail.hidden{display:none}.mission-rail button{font:10px 'DM Mono',monospace;letter-spacing:.13em;color:#b6a9a0;background:#08090b99;border:0;border-bottom:1px solid #ffffff1c;padding:11px 0;cursor:pointer}.mission-rail strong{font-weight:500;margin-left:17px}.mission-rail button.active,.mission-rail button:hover{color:#fff;border-color:#e5c6aa}.mission-stage-note{position:fixed;bottom:38px;right:clamp(24px,4vw,68px);z-index:8;font:10px 'DM Mono',monospace;color:#918b84;letter-spacing:.08em}.mission-stage-note.hidden{display:none}
+body.mission aside,body.mission .details,body.mission .right-rail,body.mission .planet-labels,body.mission .bottom{opacity:0;pointer-events:none}body.mission .details{display:none}body.mission .planet-labels{display:none}body.mission #missionsButton{background:#eee7de;color:#050505}
+@media(max-width:1000px){.mission-panel{width:48%;min-width:380px}.mission-panel h2{font-size:64px}.mission-rail{right:18px}}
+@media(max-width:650px){.header-actions{gap:6px}.mission-open{font-size:8px;padding:10px 8px}.mission-open span{display:none}.mission-panel{width:100%;min-width:0;top:73px}.mission-scroll{padding:36px 25px 55px}.mission-top{padding:18px 25px 0}.mission-panel h2{font-size:57px}.mission-copy p{font-size:13px}.mission-rail{top:auto;bottom:11px;right:12px;left:12px;flex-direction:row;justify-content:center;transform:none;background:#050508ef;padding:8px;gap:6px}.mission-rail .rail-title{display:none}.mission-rail button{font-size:8px;padding:7px 3px}.mission-rail strong{margin-left:3px}.mission-stage-note{display:none}}
+@media(prefers-reduced-motion:reduce){.mission-panel{transition:none}}
+
+/* V20 — photographic missions only, no spacecraft 3D viewer. */
+body.mission #scene,body.mission #planetLabels{visibility:hidden!important}
+body.mission .vignette{display:none!important}
+.mission-viewport{position:fixed;top:78px;left:40.5vw;right:0;bottom:0;display:block;z-index:21;overflow:hidden;background:#050608;border-left:1px solid rgba(255,255,255,.10)}
+.mission-viewport.hidden{display:none!important}
+.mission-viewport img{width:100%;height:100%;display:block;object-fit:cover;object-position:62% 50%;animation:missionImageIn .6s ease-out;filter:brightness(.98) saturate(.96)}
+.mission-viewport::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,8,.35),transparent 50%),linear-gradient(0deg,rgba(2,3,5,.65),transparent 40%);pointer-events:none}
+@keyframes missionImageIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
+.mission-panel{width:40.5vw!important;min-width:410px;max-width:none;z-index:23!important}
+.mission-cover{z-index:0!important;opacity:.48!important;filter:brightness(.48) saturate(.7)!important}
+.mission-gradient{z-index:1!important;background:linear-gradient(90deg,rgba(3,4,7,.96),rgba(3,4,7,.82)),linear-gradient(180deg,rgba(3,4,7,.32),rgba(3,4,7,.97))!important}
+.mission-top,.mission-scroll{position:relative!important;z-index:2!important}
+.mission-rail{position:fixed;top:auto!important;bottom:40px!important;right:34px!important;left:auto;transform:none!important;z-index:25!important;gap:11px!important;display:flex!important}
+.mission-rail.hidden{display:none!important}
+.mission-rail .rail-title{margin-bottom:8px}
+.mission-rail button{padding:12px 16px!important;background:rgba(5,6,9,.83)!important;border:1px solid rgba(255,255,255,.22)!important;backdrop-filter:blur(14px)}
+.mission-rail button.active{border-color:#e9c7a3!important;color:#fff!important}
+header{z-index:30!important}
+/* Original ten generated editorial planet backgrounds are preserved and visible. */
+.details{isolation:isolate!important;background:#09090b!important}
+.details .detail-visual{z-index:0!important;opacity:1!important;display:block!important;filter:brightness(.96) saturate(.93)!important}
+.details .detail-wash{z-index:1!important;background:linear-gradient(90deg,rgba(3,5,9,.76),rgba(3,5,9,.62)),linear-gradient(0deg,rgba(3,5,9,.90),rgba(3,5,9,.22) 88%)!important}
+.details .top,.details .detail-scroll{position:relative!important;z-index:2!important}
+@media(max-width:1000px){.mission-panel{width:48vw!important;min-width:370px}.mission-viewport{left:48vw}}
+@media(max-width:650px){.mission-panel{top:73px;width:100vw!important;min-width:0}.mission-viewport{display:none!important}.mission-rail{left:10px!important;right:10px!important;bottom:5px!important;flex-direction:row;justify-content:center;background:rgba(3,4,7,.95);padding:7px}.mission-rail button{font-size:8px!important;padding:7px!important}.mission-scroll{padding-bottom:120px}.mission-cover{opacity:.65!important}}
+
+/* V22 — новые разделы в том же стиле */
+.moons{margin-top:34px}.moons:empty{display:none}.moons .meta{margin-bottom:14px}.moons div:last-child{display:flex;flex-wrap:wrap;gap:9px}.moons button{font:10px 'DM Mono',monospace;letter-spacing:.13em;text-transform:uppercase;color:#f3e7db;background:rgba(5,6,9,.55);border:1px solid rgba(255,255,255,.24);padding:12px 15px;transition:.3s}.moons button:hover{background:#eeeae4;color:#090909}
+.right-rail{gap:clamp(4px,1.8vh,16px)}
+.details h2.long{font-size:clamp(46px,4.3vw,76px)}
+body.history aside,body.history .right-rail,body.history .bottom{opacity:0;pointer-events:none}
+body.history #scene,body.history #planetLabels{visibility:hidden!important}body.history .vignette{display:none}
+body.history #historyButton{background:#eee7de;color:#050505}
+.history-list{position:relative;margin-top:44px;border-left:1px solid #ffffff2b}
+.history-item{position:relative;display:block;width:100%;text-align:left;background:none;border:0;color:inherit;padding:0 0 38px 28px;opacity:.5;transition:opacity .35s}
+.history-item:hover,.history-item.active{opacity:1}
+.history-item::before{content:'';position:absolute;left:-4px;top:4px;width:7px;height:7px;border-radius:50%;background:#968b83}
+.history-item.active::before{background:#ebc9ac;box-shadow:0 0 14px #e2b390}
+.history-when{display:block;font:10px 'DM Mono',monospace;letter-spacing:.17em;text-transform:uppercase;color:#d9a986}
+.history-item strong{display:block;font:400 27px/1.2 Georgia,serif;letter-spacing:-.02em;margin:11px 0 10px}
+.history-item p{font:500 14px/1.85 Manrope,Arial,sans-serif;color:#d9d3cc;margin:0;max-width:520px}
+#historyPanel h2{font-size:clamp(46px,4.8vw,84px)}
+.history-caption{position:absolute;z-index:2;right:clamp(24px,4vw,68px);bottom:44px;text-align:right;text-shadow:0 4px 40px #000}
+.history-caption b{display:block;font:400 clamp(80px,11vw,190px)/.9 Georgia,serif;letter-spacing:-.06em}
+.history-caption span{font:11px 'DM Mono',monospace;letter-spacing:.19em;text-transform:uppercase;color:#ebc9ac}
+.sound{display:flex;align-items:center;gap:3px;height:38px;padding:0 13px}.sound i{width:2px;height:4px;background:currentColor;transition:height .3s}
+.sound.on{border-color:#e9c7a3}.sound.on i{animation:soundBar 1.1s ease-in-out infinite alternate}.sound.on i:nth-child(2){animation-delay:-.7s}.sound.on i:nth-child(3){animation-delay:-.3s}.sound.on i:nth-child(4){animation-delay:-.9s}
+@keyframes soundBar{from{height:4px}to{height:16px}}
+@media(max-height:820px){.mission-rail{gap:6px!important;bottom:24px!important}.mission-rail button{padding:9px 14px!important}}
+@media(max-width:1100px){.header-actions .outline{letter-spacing:.08em;padding:12px 11px}.header-actions .sound{padding:0 11px}.header-actions .mission-open span{display:none}}
+@media(max-width:650px){header{padding:0 12px}header .brand{font-size:0;gap:0}.header-actions .outline{font-size:8px;letter-spacing:.02em;padding:10px 7px}.header-actions .sound{height:32px}.header-actions .wide{display:none}
+.right-rail{gap:4px}.mission-rail{overflow-x:auto;justify-content:flex-start!important}.mission-rail button{flex:0 0 auto}}
+@media(prefers-reduced-motion:reduce){.sound.on i{animation:none;height:12px}}
+/* V29 — тур, дата, пути аппаратов и блоки в карточках */
+.cta-row{display:flex;gap:12px;flex-wrap:wrap}
+.date{margin:0 8px 0 0}.date input{width:auto;accent-color:auto;color-scheme:dark;background:rgba(6,6,7,.55);border:1px solid rgba(255,255,255,.22);color:#f3eee8;font:11px 'DM Mono',monospace;height:44px;padding:0 10px}
+.journey{position:fixed;z-index:8;left:5.2%;bottom:clamp(30px,9vh,90px);width:min(36vw,520px)}.journey.hidden{display:none}
+.journey h2{font:400 clamp(52px,5.4vw,96px)/1 Georgia,serif;letter-spacing:-.06em;margin:20px 0 18px;text-shadow:0 3px 24px #000}
+.journey h2.long{font-size:clamp(42px,4vw,70px)}
+.journey p{font:500 16px/1.75 Manrope,Arial,sans-serif;color:#f3eee8;margin:0 0 24px;text-shadow:0 2px 9px #000,0 0 21px #000;min-height:3.5em}
+.journey-track{height:1px;background:#ffffff33;margin-bottom:22px}.journey-track i{display:block;height:1px;background:#ebc9ac;transform-origin:0 0;transform:scaleX(0)}
+.journey .outline{background:rgba(6,6,7,.55)}.journey .outline:hover{background:#eeeae4}
+body.tour .details,body.route aside,body.route .right-rail,body.route .bottom{display:none}
+body.dated .journey-track,body.focus.dated:not(.tour) .journey,body.mission .journey,body.history .journey{display:none}
+body.dated .journey h2{font-size:clamp(26px,2.4vw,40px);letter-spacing:-.03em;margin:12px 0 8px}body.dated .journey p{font-size:13px;margin-bottom:14px;min-height:0}body.dated .journey{bottom:30px}
+body.dated aside{top:38%}
+.extra{margin-top:34px;padding-top:24px;border-top:1px solid rgba(255,255,255,.25)}
+.extra .meta{color:#c4b8ab;font-size:10px;margin-bottom:14px}
+.extra-line{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:9px 0;font:500 14px/1.45 Manrope,Arial,sans-serif;color:#d9d3cc;text-shadow:0 1px 5px #000}
+.extra-line b{color:#fff;font-weight:650;white-space:nowrap}
+.extra-line input{width:64px;margin-left:12px;background:rgba(5,6,9,.55);border:1px solid rgba(255,255,255,.28);color:#fff;font:500 14px Manrope,Arial,sans-serif;padding:7px 8px;color-scheme:dark}
+.sizes{container-type:inline-size;height:136px;overflow:hidden}.sizes div{position:relative;height:100%;display:flex;align-items:center;gap:1.7cqw;padding-left:7cqw}
+.sizes i{flex:none;border-radius:50%;background-size:auto 100%;background-position:30% 50%;box-shadow:inset -.4cqw -.2cqw 1.4cqw #000a}
+.sizes i.sun{position:absolute;right:95.5%;top:50%;transform:translateY(-50%);background:#f39a35!important;box-shadow:0 0 18px #f39a3599}
+.sizes i.on:not(.sun){outline:1px solid #ebc9ac;outline-offset:4px}
+.details p.extra-note,.extra-note{font:500 13px/1.6 Manrope,Arial,sans-serif;color:#d9d3cc;margin:12px 0 0;max-width:none}
+.history-caption b.long{font-size:clamp(56px,7vw,120px)}
+.mission-route{margin-top:14px}.mission-route[hidden]{display:none}.mission-route+.mission-source{margin-top:26px}
+body.beyond #historyButton{background:none;color:#f6f0e9}
+@media(max-height:680px){.right-rail{gap:3px;top:48%}.right-rail .rail-title{margin-bottom:4px}}
+@media(max-height:680px){.journey h2{font-size:48px;margin:12px 0}.journey p{font-size:14px;margin-bottom:14px}}
+@media(max-width:1100px){.date{letter-spacing:.08em;gap:8px}}
+@media(max-width:650px){.date{display:none}.journey{left:20px;right:20px;width:auto;bottom:80px}.cta{margin-top:12px}}
+/* V30 — большие режимы */
+.modes{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;max-width:460px}
+.chip{background:rgba(6,6,7,.5);border:1px solid rgba(255,255,255,.2);color:#e4dbd1;font:10px 'DM Mono',monospace;letter-spacing:.09em;text-transform:uppercase;padding:10px 12px;transition:background .2s,color .2s,border-color .2s}
+.chip:hover{background:#eeeae4;color:#111}.chip.on{border-color:#ebc9ac;color:#fff}
+.stage{position:fixed;inset:0;z-index:8;pointer-events:none}.stage.hidden{display:none}
+.stage-box{position:absolute;left:5.2%;bottom:128px;width:min(36vw,520px)}
+.stage-box h2{font:400 clamp(46px,4.9vw,88px)/1 Georgia,serif;letter-spacing:-.055em;margin:18px 0 16px;text-shadow:0 3px 24px #000}.stage-box h2.long{font-size:clamp(38px,3.6vw,64px)}
+.stage-box p{font:500 16px/1.7 Manrope,Arial,sans-serif;color:#f3eee8;margin:0 0 20px;text-shadow:0 2px 9px #000,0 0 21px #000}
+.stage-box .eyebrow{text-shadow:0 1px 8px #000}
+.stage-chips{display:flex;flex-wrap:wrap;gap:8px;pointer-events:auto}
+.stage-bar{position:absolute;left:5.2%;right:5.2%;bottom:34px;display:flex;align-items:center;gap:16px;pointer-events:auto}
+.stage-bar .outline{background:rgba(6,6,7,.55);flex:none}.stage-bar .outline:hover{background:#eeeae4}
+.stage-track{position:relative;flex:1;height:44px}.stage-track input{width:100%;margin:6px 0 0;accent-color:#ebc9ac}
+.stage-marks{position:absolute;left:8px;right:8px;top:30px;font:9px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#c4b8ab}.stage-marks span{position:absolute;transform:translateX(-50%);white-space:nowrap;text-shadow:0 0 6px #000}.stage-marks span:first-child{transform:none}.stage-marks span:last-child{transform:translateX(-100%)}
+.stage-bar.no-range .stage-track,.stage-bar.no-range #stagePlay{display:none}
+.stage-hint{position:absolute;right:5.2%;bottom:92px;font:500 12px/1.5 Manrope,Arial,sans-serif;color:#c9c0b7;text-shadow:0 1px 6px #000;text-align:right;max-width:46vw}.stage-bar.no-range~.stage-hint{bottom:44px}
+.stage-label{position:absolute;left:0;top:0;font:9px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#f3ebe1;background:rgba(5,7,11,.55);padding:3px 6px;text-shadow:0 1px 5px #000;white-space:nowrap}.stage-label.key{color:#ffcf9f}
+body.staged .journey,body.staged aside,body.staged .right-rail,body.staged .bottom,body.staged .planet-labels,body.staged .names,body.staged .vignette{display:none}
+body.stage-ship .stage-hint{max-width:27vw}
+body.stage-landing .stage:before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 58% 75% at 6% 78%,rgba(4,4,6,.68),rgba(4,4,6,.4) 50%,transparent)}
+body.staged canvas{cursor:grab;touch-action:none}body.staged canvas:active{cursor:grabbing}
+.go-row{display:none;gap:10px;flex-direction:column;margin-top:28px}body.beyond .go-row{display:flex}.go-row .mission-destination{margin:0}
+@media(max-height:760px){.modes{margin-top:12px;gap:6px}.modes .chip{padding:8px 10px}.stage-box{bottom:104px}.stage-box h2{font-size:46px;margin:10px 0}.stage-box p{font-size:14px;line-height:1.55;margin-bottom:12px}}
+@media(max-width:650px){.modes{display:none}.stage-box{left:20px;right:20px;width:auto}.stage-hint{display:none}}
+/* Кнопка подписей видна только в общем обзоре */
+.names.on{border-color:#e9c7a3}.names:not(.on){color:#a69e96}
+body.focus .names,body.mission .names,body.history .names{display:none}
+body.no-labels .orbital-label{display:none!important}
+/* V33 — фоны карточек светлее: общая плёнка лёгкая, тень лежит только под текстом и едет вместе с ним. */
+.details .detail-visual{filter:brightness(1.12) saturate(1)!important}
+.details .detail-wash{background:linear-gradient(90deg,rgba(3,5,9,.42),rgba(3,5,9,.2) 60%,rgba(3,5,9,.04)),linear-gradient(180deg,rgba(3,5,9,.1),rgba(3,5,9,.08) 45%,rgba(3,5,9,.36))!important}
+.details .editorial-story,.details .detail-stats,.details #cardFacts,.details .moons{background:rgba(3,5,9,.54);box-shadow:0 0 30px 26px rgba(3,5,9,.54)}
+.details .editorial-story p,.details .detail-stats,.details #cardFacts,.details .moons{text-shadow:0 1px 3px #000,0 0 12px rgba(0,0,0,.85)}
+.details h2,.details .detail-type{text-shadow:0 2px 6px rgba(0,0,0,.9),0 0 30px rgba(0,0,0,.85)}
+.details{padding-bottom:0!important}
+#missionName{font-size:clamp(44px,4.6vw,88px)}
+.details .top .x{background:rgba(3,5,9,.62);box-shadow:0 0 10px 6px rgba(3,5,9,.62);border-radius:50%}
+.mission-cover{opacity:.8!important;filter:brightness(.72) saturate(.9)!important}
+.mission-gradient{background:linear-gradient(90deg,rgba(3,4,7,.72),rgba(3,4,7,.48)),linear-gradient(180deg,rgba(3,4,7,.12),rgba(3,4,7,.6))!important}
+/* V35 — раскладка в духе NASA Eyes: панель справа, время внизу, меню сверху */
+h1{width:max-content;text-align:center}h1 b{display:block;font-weight:inherit}h1 span{padding-left:.12em;position:relative;left:.133em}
+aside{width:min(42vw,600px)}.cta-row .cta{margin:0;padding:15px 4px;gap:clamp(8px,.7vw,14px);justify-content:center;white-space:nowrap;letter-spacing:.06em}
+/* Кнопки ровно по ширине букв SOLAR: --h — размер заголовка */
+.cta-row{--h:clamp(70px,8vw,160px);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:31px 0 0 calc(var(--h)*.039);width:calc(var(--h)*3.01)}
+@media(max-width:1699px){.cta-row{grid-template-columns:1fr 1fr}#primaryCta{grid-column:1/-1}}
+@media(max-width:950px){.cta-row{--h:65px;grid-template-columns:1fr}}
+@media(max-width:650px){.cta-row{--h:54px}}
+@media(max-height:700px){body.dated aside{top:33%}.cta-row{margin-top:20px}.cta-row .cta{padding-block:10px}}
+.hidden.popup,.hidden.menu,.hidden.about{display:none}
+#brand{cursor:pointer}
+#overview,body.focus #overview,body.mission #overview{display:none}body.focus #overview,body.mission #overview,body.history #overview,body.staged #overview,body.route #overview,body.dated #overview{display:block}
+.icon,.tool{display:flex;align-items:center;justify-content:center;width:40px;height:40px;padding:0;background:none;border:0;color:#e4dbd1;transition:background .2s,color .2s}
+.icon svg,.tool svg,.menu-search svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.icon:hover,.tool:hover{color:#fff;background:rgba(255,255,255,.12)}
+.icon:focus-visible,.tool:focus-visible,.menu button:focus-visible,.popup button:focus-visible{outline:1px solid #ebc9ac;outline-offset:-2px}
+.menu-button{display:flex;align-items:center;gap:12px}.menu-button i{width:16px;height:9px;border-top:1.4px solid;border-bottom:1.4px solid;position:relative}.menu-button i:after{content:'';position:absolute;left:0;right:0;top:2.8px;border-top:1.4px solid}
+.menu-button.on{background:#eee7de;color:#050505}
+.toolbar{position:fixed;z-index:26;right:22px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;padding:6px;background:rgba(9,11,16,.72);border:1px solid rgba(255,255,255,.14);border-radius:26px}
+.toolbar hr{width:22px;height:1px;border:0;background:rgba(255,255,255,.2);margin:5px 0}
+.tool{border-radius:50%;color:#cfc5bb}.tool.on{color:#ffd9b5;background:rgba(235,201,172,.16)}
+.tool.sound{gap:3px}.tool.sound i{width:2px}
+body.mission .toolbar,body.history .toolbar{top:98px;transform:none}body.mission .toolbar .scene,body.mission .toolbar .live,body.history .toolbar .scene,body.history .toolbar .live,body.mission .toolbar hr,body.history .toolbar hr,body.staged .toolbar .scene{display:none}
+.right-rail{right:100px}
+.bottom{left:50%;right:auto;bottom:26px;transform:translateX(-50%);transition:opacity .3s}
+.bottom-controls{gap:6px;padding:6px;background:rgba(9,11,16,.72);border:1px solid rgba(255,255,255,.14);border-radius:28px}
+.bottom .round{background:none;border:0;border-radius:50%;height:40px;width:40px}.bottom .round:hover{background:rgba(255,255,255,.12)}
+.bottom .now{width:auto;border-radius:20px;padding:0 14px;display:flex;align-items:center;gap:9px;font:10px 'DM Mono',monospace;letter-spacing:.14em}.now i{width:7px;height:7px;border-radius:50%;background:#7ee08f}
+.date{margin:0}.date input,.bottom .date input{background:none;border:0;height:40px;padding:0 6px}
+.bottom .timeline{margin:0 6px;letter-spacing:.12em;gap:11px}
+body.focus .bottom{opacity:1;pointer-events:auto;left:70%}body.focus .bottom .now,body.focus .bottom .date{display:none}
+body.focus.tour .bottom{display:none}
+.popup{position:fixed;z-index:27;right:92px;top:50%;transform:translateY(-50%);width:262px;max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin;background:#0a0c11;border:1px solid rgba(255,255,255,.16);border-radius:14px;padding:16px 18px 18px}
+.popup-top{display:flex;justify-content:space-between;align-items:center;font:400 21px Georgia,serif}.popup-top b{font-weight:400}.popup .x{padding:0 2px}
+.popup .meta{color:#c4b8ab;font-size:10px;margin:14px 0 4px}
+.layer{display:flex;align-items:center;gap:12px;padding:5px 0;font:500 14px/1.3 Manrope,Arial,sans-serif;color:#eee7df;cursor:pointer}.layer:hover{color:#fff}.layer input{width:17px;height:17px;margin:0;accent-color:#ebc9ac;cursor:pointer}
+.light-row{display:block;width:100%;text-align:left;background:none;border:1px solid transparent;border-radius:9px;color:#eee7df;padding:10px 12px;margin-top:6px}.light-row:hover{background:rgba(255,255,255,.08)}.light-row.on{border-color:#ebc9ac}
+.light-row b{display:block;font:600 14px Manrope,Arial,sans-serif}.light-row small{display:block;font:500 12.5px/1.45 Manrope,Arial,sans-serif;color:#bdb3aa;margin-top:3px}
+.menu{position:fixed;z-index:29;top:78px;left:0;right:0;max-height:calc(100vh - 78px);overflow:auto;scrollbar-width:thin;scrollbar-color:#7d7167 transparent;background:#07090d;border-bottom:1px solid rgba(255,255,255,.16);padding:22px clamp(24px,4vw,68px) 34px}
+.menu-top{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:24px}.menu-top .x{font-size:30px}
+.menu-search{flex:1;max-width:620px;display:flex;align-items:center;gap:12px;border-bottom:1px solid rgba(255,255,255,.3);color:#cfc5bb}.menu-search:focus-within{border-color:#ebc9ac}
+.menu-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:500 17px Manrope,Arial,sans-serif;padding:11px 0;color-scheme:dark}.menu-search input::placeholder{color:#9b928a}
+.menu-columns{display:grid;grid-template-columns:1.25fr 1.15fr 1fr 1fr 1fr;gap:20px clamp(18px,2.4vw,44px)}.menu-columns[hidden],.menu-results[hidden]{display:none}
+.menu h3{font:400 20px/1.2 Georgia,serif;color:#ebc9ac;margin:0 0 10px;min-height:2.4em;display:flex;align-items:flex-end}.menu h3.next{min-height:0;margin-top:20px}
+.menu-item,.menu-moon{display:block;text-align:left;background:none;border:0;color:#f2ede7;font:500 15px/1.35 Manrope,Arial,sans-serif;padding:3px 0}
+.menu-item:hover,.menu-moon:hover{color:#ffcf9f}.menu small{display:block;font:500 12.5px/1.4 Manrope,Arial,sans-serif;color:#a89f97}
+.menu-sub{display:flex;flex-wrap:wrap;gap:0 12px;padding:0 0 5px 12px;border-left:1px solid rgba(255,255,255,.16)}.menu-moon{font-size:13px;color:#bdb3aa;padding:2px 0}
+.menu-gap{display:block;height:12px}
+.menu-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 26px;min-height:120px}.menu-results p{font:500 15px Manrope,Arial,sans-serif;color:#cfc5bb;margin:0}
+.about{position:fixed;z-index:28;top:78px;left:0;bottom:0;width:clamp(400px,35vw,580px);background:#07090d;border-right:1px solid rgba(255,255,255,.16)}
+.about>.x{position:absolute;z-index:1;right:20px;top:16px;font-size:30px}
+.about-scroll{height:100%;overflow:auto;padding:30px clamp(28px,3vw,54px) 50px;scrollbar-width:thin;scrollbar-color:#7d7167 transparent}
+.about h2{font:400 clamp(38px,3.3vw,58px)/1.05 Georgia,serif;letter-spacing:-.035em;margin:18px 0 20px}
+.about h3{font:400 22px/1.2 Georgia,serif;color:#ebc9ac;margin:30px 0 10px}
+.about p{font:500 15px/1.7 Manrope,Arial,sans-serif;color:#ddd6cf;margin:0 0 12px}.about p.lead{font-size:16px;color:#f6f1eb}.about p.sources{font-size:13px;color:#b5aca4}
+.about dl{display:grid;grid-template-columns:max-content 1fr;gap:9px 18px;margin:0;font:500 14.5px/1.5 Manrope,Arial,sans-serif}.about dt{color:#fff;min-width:86px}.about dd{margin:0;color:#cfc7bf}
+.orbital-label.craft{color:#cfe4ff!important;border-color:rgba(140,185,255,.32);background:rgba(8,14,24,.72)}.orbital-label.hole{border-color:rgba(255,190,110,.5);color:#ffdcae!important}
+body.clean header,body.clean aside,body.clean .right-rail,body.clean .bottom,body.clean .noise,body.clean .vignette,body.no-list .right-rail{display:none}
+@media(max-width:1250px){.right-rail{right:86px}.toolbar{right:14px}.popup{right:78px}.menu-columns{grid-template-columns:repeat(3,1fr)}.menu h3{min-height:0}}
+@media(max-width:1100px){.header-actions .wide{display:none}}
+@media(max-height:700px){.tool{width:35px;height:35px}.toolbar hr{margin:3px 0}aside{top:42%}}
+@media(max-width:650px){.toolbar{right:6px;top:auto;bottom:84px;transform:none}.right-rail{display:none}.about{width:100%}.menu-columns{grid-template-columns:1fr}.popup{right:60px}.header-actions .icon{width:30px}.bottom .now{display:none}.about{top:73px}.menu{top:73px}}
+/* V37 — телефон */
+@media(max-width:650px){
+body.focus .toolbar,body.mission .toolbar,body.history .toolbar{display:none}
+body.staged .toolbar{top:86px;bottom:auto}body.staged .toolbar>:not(#zoomIn):not(#zoomOut){display:none}
+.details{top:48%;border-top:1px solid #ffffff2e}.details h2{font-size:46px;margin-top:14px}.detail-type{margin-bottom:20px}
+.stage-box{bottom:84px}.stage-box h2,.stage-box h2.long{font-size:38px;margin:8px 0}.stage-box p{font-size:14px;line-height:1.5;margin-bottom:12px}
+.stage-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-20px;padding-right:20px}.stage-chips>*{flex:none}
+}
+/* Телефон на боку */
+@media(max-height:480px) and (min-width:651px){
+header{height:52px}.details,.mission-panel,.about,.menu{top:52px}
+aside{top:74px!important;transform:none}h1{font-size:54px;margin-bottom:0}h1 span{margin-top:8px}
+.cta-row{--h:54px;margin-top:12px;gap:6px}.cta-row .cta{padding-block:7px}
+.right-rail{display:none}.toolbar{top:58px;bottom:auto;transform:none}.tool{width:29px;height:29px}.toolbar hr{margin:1px 0}
+.details h2{font-size:42px;margin-top:10px}.bottom{bottom:8px}
+body.staged .toolbar>:not(#zoomIn):not(#zoomOut){display:none}
+.stage-box{bottom:62px}.stage-bar{bottom:12px}.stage-hint{display:none}.stage-box h2,.stage-box h2.long{font-size:32px;margin:6px 0}.stage-box p{font-size:13px;line-height:1.45;margin-bottom:8px}
+.stage-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.stage-chips>*{flex:none}
+}
+</style>
+</head>
+<body>
+<div id="scene"></div><div id="planetLabels" class="planet-labels"></div><div class="vignette"></div><div class="noise"></div>
+<div class="loading" id="loading"><div class="brand"><div class="mark"></div>ODYSSEY</div><div class="load-track"><div id="progress"></div></div><p>INITIALIZING CELESTIAL ATLAS</p></div>
+<header><div class="brand" id="brand"><div class="mark"></div>ODYSSEY</div><div class="header-actions"><button class="outline" id="overview">← <b class="wide" style="font-weight:inherit">ОБЩИЙ </b>ОБЗОР</button><button class="outline mission-open" id="missionsButton"><b class="wide" style="font-weight:inherit">КОСМИЧЕСКИЕ </b>МИССИИ <span aria-hidden="true">↗</span></button><button class="outline" id="historyButton">ИСТОРИЯ<b class="wide" style="font-weight:inherit"> ПОЛЁТОВ</b></button><button class="icon" id="searchButton" title="Поиск" aria-label="Поиск"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg></button><button class="outline lang" id="langButton" title="English" aria-label="English">EN</button><button class="outline menu-button" id="menuButton" aria-expanded="false">МЕНЮ <i></i></button></div></header>
+<aside><div class="eyebrow" id="kicker"></div><h1 id="heroTitle"><b>SOLAR</b><span>SYSTEM</span></h1><p class="subtitle" id="heroText"></p><div class="data-grid" id="heroStats"></div><div class="cta-row"><button class="cta" id="primaryCta">ОТКРЫТЬ ЗЕМЛЮ <span>↗</span></button><button class="cta" id="tourCta">АВТОТУР <span>▷</span></button><button class="cta" id="modesCta">ВСЕ РЕЖИМЫ <span>≡</span></button></div></aside>
+<nav class="right-rail" id="planetNav"><div class="rail-title">SELECT / DESTINATION</div></nav>
+<div class="details hidden" id="details">
+  <div class="detail-visual" id="detailVisual"></div>
+  <div class="detail-wash"></div>
+  <div class="top"><div class="eyebrow">ODYSSEY / ARCHIVE</div><button class="x" id="closeDetails" title="Вернуться к общему обзору">×</button></div>
+  <div class="detail-scroll" id="detailScroll">
+    <h2 id="detailTitle"></h2><div class="detail-type" id="detailType"></div>
+    <div class="editorial-story" id="editorialStory"></div>
+    <div class="detail-stats" id="detailStats"></div>
+    <div id="cardFacts"></div>
+    <div class="moons" id="moons"></div>
+  </div>
+</div>
+
+
+<div id="missionViewport" class="mission-viewport hidden" aria-label="Фотографическая галерея космических миссий"><img id="missionPhoto" src="./assets/missions/voyager.jpg" alt="Иллюстрация Voyager 2"></div>
+<section class="mission-panel hidden" id="missionPanel" aria-label="Космические миссии">
+  <div class="mission-cover" id="missionCover"></div><div class="mission-gradient"></div>
+  <div class="mission-top"><span>ODYSSEY / PHOTOGRAPHIC MISSIONS / V21</span><button id="missionClose" aria-label="Закрыть миссию">×</button></div>
+  <div class="mission-scroll" id="missionScroll">
+    <div class="mission-index" id="missionIndex">01 / 03 — ИССЛЕДОВАНИЕ КОСМОСА</div>
+    <h2 id="missionName">Voyager 2</h2>
+    <div class="mission-subtitle" id="missionSubtitle"></div>
+    <div class="mission-copy" id="missionCopy"></div>
+    <div class="mission-facts" id="missionFacts"></div>
+    <button class="mission-destination" id="missionDestination">ПЕРЕЙТИ К ПЛАНЕТЕ <span>↗</span></button><button class="mission-destination mission-route" id="missionRoute">ПОКАЗАТЬ ПУТЬ АППАРАТА ↗</button><button class="mission-destination mission-route" id="missionModel">ПОКРУТИТЬ В 3D ↗</button>
+    <div class="mission-source">Сведения о миссиях: NASA / JPL · Изображения — художественные иллюстрации.</div>
+  </div>
+</section>
+<div class="mission-rail hidden" id="missionRail" aria-label="Выбор космической миссии">
+  <div class="rail-title">SPACE / MISSIONS</div>
+  <button data-mission="voyager">01 <strong>VOYAGER 2</strong></button>
+  <button data-mission="cassini">02 <strong>CASSINI</strong></button>
+  <button data-mission="perseverance">03 <strong>PERSEVERANCE</strong></button>
+  <button data-mission="vostok">04 <strong>ВОСТОК-1</strong></button>
+  <button data-mission="apollo">05 <strong>АПОЛЛОН-11</strong></button>
+  <button data-mission="newhorizons">06 <strong>NEW HORIZONS</strong></button>
+  <button data-mission="parker">07 <strong>PARKER</strong></button>
+  <button data-mission="webb">08 <strong>JAMES WEBB</strong></button>
+</div>
+
+
+<div id="historyViewport" class="mission-viewport hidden"><img id="historyPhoto" src="./assets/editorial/earth.jpg" alt=""><div class="history-caption"><span id="historyDate"></span><b id="historyYear"></b></div></div>
+<section class="mission-panel hidden" id="historyPanel" aria-label="История полётов">
+  <div class="mission-gradient"></div>
+  <div class="mission-top"><span id="historyBrand">ODYSSEY / ХРОНИКА</span><button id="historyClose" aria-label="Закрыть историю">×</button></div>
+  <div class="mission-scroll" id="historyScroll">
+    <div class="mission-index" id="historyRange">1957 — 2024</div>
+    <h2 id="historyTitle">История полётов</h2>
+    <div class="history-list" id="historyList"></div>
+    <div class="go-row"><button class="mission-destination" data-stage="voyage">ПОЛЕТЕТЬ ТУДА ↗</button><button class="mission-destination" data-stage="blackhole">ЧЁРНАЯ ДЫРА В 3D ↗</button></div>
+    <div class="mission-source" id="historyCredit"></div>
+  </div>
+</section>
+
+<div class="journey hidden" id="journey" aria-live="polite"><div class="eyebrow" id="journeyKicker"></div><h2 id="journeyTitle"></h2><p id="journeyText"></p><div class="journey-track"><i id="journeyBar"></i></div><button class="outline" id="journeyClose">ЗАВЕРШИТЬ ×</button></div>
+<div class="stage hidden" id="stage"><div id="stageLabels"></div><div class="stage-box"><div class="eyebrow" id="stageKicker"></div><h2 id="stageTitle"></h2><p id="stageText"></p><div class="stage-chips" id="stageChips"></div></div>
+<div class="stage-bar" id="stageBar"><button class="outline" id="stageClose">ЗАВЕРШИТЬ ×</button><button class="outline" id="stagePlay" aria-label="Пауза или продолжить">Ⅱ</button><div class="stage-track"><input type="range" id="stageRange" aria-label="Положение"><div class="stage-marks" id="stageMarks"></div></div></div><div class="stage-hint" id="stageHint"></div></div>
+<div id="assetWarning" hidden>Не удалось загрузить часть текстур. Проверь папку assets и обнови страницу.</div>
+<div class="bottom"><div class="bottom-controls"><button class="round" id="previous" title="Предыдущая планета">←</button><button class="round now" id="nowButton" title="Поставить планеты так, как сегодня"><i></i>СЕЙЧАС</button><label class="timeline date" title="Поставить планеты так, как в выбранный день"><input id="skyDate" type="date" min="1800-01-01" max="2050-12-31" aria-label="Дата"></label><button class="round" id="toggleMotion" title="Пауза / воспроизвести">Ⅱ</button><label class="timeline">СКОРОСТЬ <input id="speed" type="range" min="0" max="3" value="1" step=".1"></label><button class="round" id="next" title="Следующая планета">→</button></div></div>
+<div class="toolbar" id="toolbar" role="toolbar" aria-label="Инструменты">
+ <button class="tool" id="infoButton" title="О сайте и управлении" aria-label="О сайте и управлении" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.4v.6"/></svg></button>
+ <button class="tool scene" id="layersButton" title="Что показывать" aria-label="Что показывать" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8.5 4.5L12 13 3.5 8.5zM4 12.5l8 4.2 8-4.2M4 16.3l8 4.2 8-4.2"/></svg></button>
+ <button class="tool scene on" id="labelsButton" title="Скрыть названия" aria-label="Названия" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7V4.5h16V7M12 4.5v15M9 19.5h6"/></svg></button>
+ <hr class="live"><button class="tool live" id="zoomIn" title="Ближе" aria-label="Ближе"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+ <button class="tool live" id="zoomOut" title="Дальше" aria-label="Дальше"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><hr>
+ <button class="tool scene" id="lightButton" title="Освещение" aria-label="Освещение" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+ <button class="tool sound" id="soundButton" title="Включить звук" aria-label="Звук" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
+ <button class="tool" id="screenButton" title="На весь экран" aria-label="На весь экран"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
+</div>
+<div class="popup hidden" id="layersPanel" role="group" aria-label="Что показывать"><div class="popup-top"><b>Слои</b><button class="x" data-close="layersPanel" aria-label="Закрыть">×</button></div><div id="layersList"></div></div>
+<div class="popup hidden" id="lightPanel" role="group" aria-label="Освещение"><div class="popup-top"><b>Освещение</b><button class="x" data-close="lightPanel" aria-label="Закрыть">×</button></div><div id="lightList"></div></div>
+<section class="menu hidden" id="menuPanel" aria-label="Меню"><div class="menu-top"><label class="menu-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg><input id="menuSearch" type="search" placeholder="Планета, спутник, комета, аппарат, созвездие" aria-label="Поиск" autocomplete="off"></label><button class="x" id="menuClose" aria-label="Закрыть">×</button></div><div class="menu-columns" id="menuColumns"></div><div class="menu-results" id="menuResults" hidden></div></section>
+<section class="about hidden" id="aboutPanel" aria-label="О сайте"><button class="x" data-close="aboutPanel" aria-label="Закрыть">×</button><div class="about-scroll">
+ <div class="eyebrow">ODYSSEY / ПАМЯТКА</div><h2>Атлас Солнечной системы</h2>
+ <p class="lead">Это небольшая энциклопедия о космических путешествиях. Перед тобой объёмная модель: Солнце, планеты, спутники, астероиды и кометы, а вокруг настоящее небо с Млечным Путём и созвездиями.</p>
+ <h3>Как управлять</h3>
+ <dl><dt>Мышь</dt><dd>Зажми и тяни, чтобы повернуть сцену</dd><dt>Колесо</dt><dd>Ближе и дальше, то же делают кнопки + и −</dd><dt>Клик</dt><dd>По планете или её названию: откроется карточка</dd><dt>← →</dt><dd>Предыдущее и следующее тело</dd><dt>Esc</dt><dd>Закрыть окно или вернуться к обзору</dd></dl>
+ <h3>Кнопки справа</h3>
+ <dl><dt>Слои</dt><dd>Что показывать: планеты, спутники, орбиты, созвездия, аппараты. Там же можно спрятать весь интерфейс</dd><dt>Освещение</dt><dd>Настоящий свет Солнца или подсветка, чтобы рассмотреть тёмную сторону</dd><dt>Звук</dt><dd>Тихий космический фон</dd><dt>Экран</dt><dd>Развернуть сайт на весь экран</dd></dl>
+ <h3>Время</h3>
+ <p>Кнопка «Сейчас» расставляет планеты так, как они стоят сегодня. Можно выбрать любой день с 1800 по 2050 год. Ползунок меняет скорость движения.</p>
+ <h3>Корабль</h3>
+ <dl><dt>W S</dt><dd>Вперёд и назад</dd><dt>A D</dt><dd>Поворот</dd><dt>Мышь</dt><dd>Куда лететь</dd><dt>Пробел C</dt><dd>Вверх и вниз</dd><dt>Shift</dt><dd>Ускорение</dd></dl>
+ <h3>Что здесь настоящее</h3>
+ <p>Карты поверхностей собраны по снимкам космических аппаратов. Направления на планеты в выбранный день, созвездия, Млечный Путь и центр Галактики с чёрной дырой стоят на своих местах.</p>
+ <p>Размеры и расстояния сжаты, иначе планеты были бы невидимыми точками. Поверхности тел, которые никто не снимал вблизи, условные, и в карточках об этом сказано. Чёрная дыра на небе сильно увеличена.</p>
+ <h3>Источники</h3>
+ <p class="sources">Карты и модели: NASA, JPL-Caltech, USGS, ESA, Solar System Scope. Млечный Путь: ESO / S. Brunier. Комета Хейла — Боппа: Philipp Salzgeber, CC BY-SA 2.0 AT. Комета 67P: ESA/Rosetta/NAVCAM, CC BY-SA 3.0 IGO. 3I/ATLAS: Gemini Observatory/NOIRLab/NSF/AURA, CC BY 4.0. Линии созвездий: d3-celestial, Olaf Frohn. 3D-графика: Three.js.</p>
+</div></section>
+<script>
+window.__odysseyReady = false;
+function odysseyError(message) {
+  const loading = document.getElementById('loading');
+  if(!loading || window.__odysseyReady) return;
+  loading.classList.add('error');
+  const p=loading.querySelector('p');
+  if(p) p.textContent = 'ОШИБКА ЗАПУСКА: '+message+' — откройте F12 → Console для подробностей. Проверьте, что папка проекта скопирована или распакована целиком.';
+  console.error('[ODYSSEY]',message);
+}
+window.addEventListener('error',e=>{if(!window.__odysseyReady) odysseyError(e.message || 'Ошибка скрипта')});
+window.addEventListener('unhandledrejection',e=>{if(!window.__odysseyReady) odysseyError(String(e.reason || 'Ошибка загрузки'))});
+setTimeout(()=>{if(!window.__odysseyReady) odysseyError('3D-модуль не запустился за 12 секунд')},12000);
+</script>
+<script src="./odyssey.js?v=37"></script>
+</body></html>
