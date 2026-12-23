@@ -1,10 +1,10 @@
 // Панель инструментов, меню с поиском, слои, свет, памятка о сайте и полный экран.
-import { openStage, stageOpen } from './stage.js?v=37';
-import { startEclipse } from './journey.js?v=37';
-import { openHistory } from './history.js?v=37';
-import { craftList } from './craft.js?v=37';
-import { words } from './en.js?v=37';
-import { layers, layerGroups, setLayer, onLayers, constellationList, showConstellation } from './sky.js?v=37';
+import { openStage, stageOpen } from './stage.js?v=38';
+import { startEclipse } from './journey.js?v=38';
+import { openHistory } from './history.js?v=38';
+import { craftList } from './craft.js?v=38';
+import { words } from './en.js?v=38';
+import { layers, layerGroups, setLayer, onLayers, constellationList, showConstellation } from './sky.js?v=38';
 
 const $=id=>document.getElementById(id);
 const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
@@ -38,6 +38,7 @@ function buildMenu(){
    stage('ship','Корабль','Лети сам, куда хочешь'),
    stage('landing','Посадка','Луна, Марс, Венера и Титан'),
    stage('sunlife','Жизнь Солнца','От облака газа до белого карлика'),
+   stage('constellation','Созвездия','Все 88: как они выглядят с Земли'),
    stage('blackhole','Чёрная дыра','Как она искривляет свет'),
    {name:'Затмение',note:'Тень Луны бежит по Земле',run:startEclipse},
    {name:'История полётов',note:'От первого спутника до наших дней',run:()=>{overview();openHistory();}},

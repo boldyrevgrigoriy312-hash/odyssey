@@ -1,24 +1,24 @@
 // Главная сцена. После правок в src собрать заново: bun tools/build.mjs
-import './offline.js?v=37';
+import './offline.js?v=38';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { newEntries, newTypes, newArticles, newMissions, setupAdditions, updateAdditions, satelliteView, relatedBodies, prepareBody } from './additions.js?v=37';
-import { setupHistory, openHistory, closeHistory, historyOpen } from './history.js?v=37';
-import { setupSky, sharpen, setupSpace, updateSpace } from './space.js?v=37';
-import { renderFacts } from './facts.js?v=37';
-import { setupJourney, updateJourney, leaveJourney, clearDate, startEclipse, startRoute, hasRoute, orbitsHeld } from './journey.js?v=37';
-import { setupStage, openStage, closeStage, stageOpen, stageFrame } from './stage.js?v=37';
-import './cosmos.js?v=37';
-import { canLand } from './landing.js?v=37';
-import './lab.js?v=37';
-import { hasModel } from './craft.js?v=37';
-import { setupSound } from './sound.js?v=37';
-import { setupLanguage } from './i18n.js?v=37';
-import { setupSkyLayers, updateSky, holeHit, revealBody, clearConstellation } from './sky.js?v=37';
-import { setupInterface } from './interface.js?v=37';
+import { newEntries, newTypes, newArticles, newMissions, setupAdditions, updateAdditions, satelliteView, relatedBodies, prepareBody } from './additions.js?v=38';
+import { setupHistory, openHistory, closeHistory, historyOpen } from './history.js?v=38';
+import { setupSky, sharpen, setupSpace, updateSpace } from './space.js?v=38';
+import { renderFacts } from './facts.js?v=38';
+import { setupJourney, updateJourney, leaveJourney, clearDate, startEclipse, startRoute, hasRoute, orbitsHeld } from './journey.js?v=38';
+import { setupStage, openStage, closeStage, stageOpen, stageFrame } from './stage.js?v=38';
+import './cosmos.js?v=38';
+import { canLand } from './landing.js?v=38';
+import './lab.js?v=38';
+import { hasModel } from './craft.js?v=38';
+import { setupSound } from './sound.js?v=38';
+import { setupLanguage } from './i18n.js?v=38';
+import { setupSkyLayers, updateSky, holeHit, revealBody } from './sky.js?v=38';
+import { setupInterface } from './interface.js?v=38';
 
 const $ = id => document.getElementById(id);
 const base = './assets/';
@@ -412,14 +412,14 @@ function chooseMission(id){
  $('missionPanel').classList.remove('hidden');
  $('missionRail').classList.remove('hidden');
  $('missionViewport').classList.remove('hidden');
- $('missionPhoto').src='./assets/missions/'+id+'.jpg?v=37';
+ $('missionPhoto').src='./assets/missions/'+id+'.jpg?v=38';
  $('missionPhoto').style.objectPosition=data.position||'';
  $('missionPhoto').alt='Кинематографическая иллюстрация миссии '+data.name;
  for(const btn of document.querySelectorAll('[data-mission]'))btn.classList.toggle('active',btn.dataset.mission===id);
  $('missionName').textContent=data.name;
  $('missionSubtitle').textContent=data.subtitle;
  $('missionIndex').textContent=String(Object.keys(missionData).indexOf(id)+1).padStart(2,'0')+' / '+String(Object.keys(missionData).length).padStart(2,'0')+' — КОСМИЧЕСКИЕ МИССИИ';
- $('missionCover').style.backgroundImage=`url('./assets/missions/${id}.jpg?v=37')`;
+ $('missionCover').style.backgroundImage=`url('./assets/missions/${id}.jpg?v=38')`;
  $('missionCopy').replaceChildren(...data.paragraphs.map(t=>{const p=document.createElement('p');p.textContent=t;return p;}));
  $('missionFacts').replaceChildren(...data.facts.map(([k,v])=>{const d=document.createElement('div');const a=document.createElement('span');a.textContent=k;const b=document.createElement('strong');b.textContent=v;d.append(a,b);return d;}));
  $('missionDestination').textContent='ИССЛЕДОВАТЬ '+(data.label||entries.find(e=>e.id===data.destination).name.toUpperCase())+'  ↗';
@@ -443,7 +443,7 @@ $('missionRoute').onclick=()=>startRoute(missionId);
 $('missionModel').onclick=()=>openStage('craft',missionId);
 setupStage({renderer,controls,scene,objects,overview,mainCamera:camera,sky:starSphere});
 setupHistory();
-setupSkyLayers({scene,objects,orbits,sky:starSphere,milky:[starSphere,starOverlay],lookTo});
+setupSkyLayers({scene,objects,orbits,sky:starSphere,milky:[starSphere,starOverlay],ratio:renderer.getPixelRatio()});
 setupInterface({renderer,objects,missions:missionData,select,overview,chooseMission,ambient,sunlight});
 $('brand').onclick=()=>overview();
 $('historyButton').onclick=()=>{ if(historyOpen()) return; overview(); openHistory(); };
@@ -454,7 +454,7 @@ setupLanguage();
 function select(id){
  closeStage(); leaveJourney();
  closeMissions(); closeHistory();
- const o = objects.get(id); if(!o) return; selected = id; clearConstellation(); revealBody(id); document.body.classList.add('focus');
+ const o = objects.get(id); if(!o) return; selected = id; revealBody(id); document.body.classList.add('focus');
  document.querySelectorAll('.planet-btn').forEach(b=>b.classList.toggle('active', b.dataset.id===id));
  $('detailTitle').textContent = o.d.name;
  $('detailTitle').classList.toggle('long', o.d.name.length>10);
@@ -466,7 +466,7 @@ function select(id){
   const p=document.createElement('p');p.textContent=paragraph;story.appendChild(p);
  }
  $('detailStats').innerHTML = `<div><div class="meta">${labels[0]}</div><b>${o.d.diameter}</b></div><div><div class="meta">${labels[1]}</div><b>${o.d.period}</b></div><div><div class="meta">${labels[2]}</div><b>${o.d.distance}</b></div><div><div class="meta">${labels[3]}</div><b>${o.d.temp}</b></div>`;
- $('detailVisual').style.backgroundImage=`url('./assets/editorial/${o.d.cover||id}.jpg?v=37')`;
+ $('detailVisual').style.backgroundImage=`url('./assets/editorial/${o.d.cover||id}.jpg?v=38')`;
  $('detailScroll').scrollTop=0;
  renderFacts($('cardFacts'),id,o.d);
  const related=relatedBodies(id,objects);
@@ -506,20 +506,13 @@ function select(id){
 }
 function overview(){
  closeStage(); leaveJourney();
- closeMissions(); closeHistory(); clearConstellation(); controls.minDistance=2;
+ closeMissions(); closeHistory(); controls.minDistance=2;
  selected = null; trackedAnchor=null; document.body.classList.remove('focus');
  setEditorialFraming(false);
  
  fly = { start: camera.position.clone(), target: OVERVIEW_CAMERA.clone(), fromTarget: controls.target.clone(), toTarget: new THREE.Vector3(0,0,0), time: 0, duration: 2.0 };
  document.querySelectorAll('.planet-btn').forEach(b=>b.classList.remove('active'));
  $('details').classList.add('hidden');
-}
-
-// Поворачивает камеру к точке неба: Солнце остаётся чуть ниже середины кадра.
-function lookTo(dir){
- overview();
- const up=new THREE.Vector3(0,1,0).addScaledVector(dir,-dir.y).normalize();
- fly.target=dir.clone().addScaledVector(up,-.2).normalize().multiplyScalar(-150);
 }
 
 for(const d of entries){

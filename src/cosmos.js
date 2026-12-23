@@ -1,6 +1,6 @@
 // Полёт от Земли до края Вселенной и чёрная дыра.
 import * as THREE from 'three';
-import { defineStage, caption, chips, setRange, setPlaying, label, placeLabel, texture, glow, orbit, sky, openStage } from './stage.js?v=37';
+import { defineStage, caption, chips, setRange, setPlaying, label, placeLabel, texture, glow, orbit, sky, openStage } from './stage.js?v=38';
 
 const LY=9.4607e12,AU=1.496e8,RAD=Math.PI/180;
 const ramp=(a,b,v)=>THREE.MathUtils.smoothstep(v,Math.min(a,b),Math.max(a,b));

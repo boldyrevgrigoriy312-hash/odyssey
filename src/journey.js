@@ -1,6 +1,6 @@
 // Автотур, положение планет на дату, затмение и пути аппаратов.
 import * as THREE from 'three';
-import { setCometDate, eclipse } from './space.js?v=37';
+import { setCometDate, eclipse } from './space.js?v=38';
 
 // Средние элементы орбит JPL (1800–2050): большая полуось не нужна, орбиты в сцене сжаты.
 // e, средняя долгота, её ход за столетие, долгота перигелия, её ход.

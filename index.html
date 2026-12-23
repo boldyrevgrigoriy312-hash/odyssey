@@ -307,6 +307,7 @@ body.staged .toolbar>:not(#zoomIn):not(#zoomOut){display:none}
 .stage-box{bottom:62px}.stage-bar{bottom:12px}.stage-hint{display:none}.stage-box h2,.stage-box h2.long{font-size:32px;margin:6px 0}.stage-box p{font-size:13px;line-height:1.45;margin-bottom:8px}
 .stage-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.stage-chips>*{flex:none}
 }
+.stage-label.sky{background:none;color:#8fb0e6;padding:0}.stage-label.star{background:none;color:#fff;letter-spacing:.06em;font-size:10px;text-shadow:0 0 5px #000,0 0 9px #000}
 </style>
 </head>
 <body>
@@ -399,10 +400,10 @@ body.staged .toolbar>:not(#zoomIn):not(#zoomOut){display:none}
  <h3>Корабль</h3>
  <dl><dt>W S</dt><dd>Вперёд и назад</dd><dt>A D</dt><dd>Поворот</dd><dt>Мышь</dt><dd>Куда лететь</dd><dt>Пробел C</dt><dd>Вверх и вниз</dd><dt>Shift</dt><dd>Ускорение</dd></dl>
  <h3>Что здесь настоящее</h3>
- <p>Карты поверхностей собраны по снимкам космических аппаратов. Направления на планеты в выбранный день, созвездия, Млечный Путь и центр Галактики с чёрной дырой стоят на своих местах.</p>
+ <p>Карты поверхностей собраны по снимкам космических аппаратов. Планеты в выбранный день стоят в настоящих направлениях от Солнца. Фигуры созвездий, Млечный Путь и центр Галактики совпадают с настоящим небом, но всё небо повёрнуто относительно планет ради красивого вида.</p>
  <p>Размеры и расстояния сжаты, иначе планеты были бы невидимыми точками. Поверхности тел, которые никто не снимал вблизи, условные, и в карточках об этом сказано. Чёрная дыра на небе сильно увеличена.</p>
  <h3>Источники</h3>
- <p class="sources">Карты и модели: NASA, JPL-Caltech, USGS, ESA, Solar System Scope. Млечный Путь: ESO / S. Brunier. Комета Хейла — Боппа: Philipp Salzgeber, CC BY-SA 2.0 AT. Комета 67P: ESA/Rosetta/NAVCAM, CC BY-SA 3.0 IGO. 3I/ATLAS: Gemini Observatory/NOIRLab/NSF/AURA, CC BY 4.0. Линии созвездий: d3-celestial, Olaf Frohn. 3D-графика: Three.js.</p>
+ <p class="sources">Карты и модели: NASA, JPL-Caltech, USGS, ESA, Solar System Scope. Млечный Путь: ESO / S. Brunier. Яркость звёзд: HYG Database, CC BY-SA 4.0. Комета Хейла — Боппа: Philipp Salzgeber, CC BY-SA 2.0 AT. Комета 67P: ESA/Rosetta/NAVCAM, CC BY-SA 3.0 IGO. 3I/ATLAS: Gemini Observatory/NOIRLab/NSF/AURA, CC BY 4.0. Линии созвездий: d3-celestial, Olaf Frohn. 3D-графика: Three.js.</p>
 </div></section>
 <script>
 window.__odysseyReady = false;
@@ -418,5 +419,5 @@ window.addEventListener('error',e=>{if(!window.__odysseyReady) odysseyError(e.me
 window.addEventListener('unhandledrejection',e=>{if(!window.__odysseyReady) odysseyError(String(e.reason || 'Ошибка загрузки'))});
 setTimeout(()=>{if(!window.__odysseyReady) odysseyError('3D-модуль не запустился за 12 секунд')},12000);
 </script>
-<script src="./odyssey.js?v=37"></script>
+<script src="./odyssey.js?v=38"></script>
 </body></html>

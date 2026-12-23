@@ -1,32 +1,17 @@
 // Небо вокруг системы: созвездия, чёрная дыра в центре Галактики, метки аппаратов
 // и слои, которые можно включать и выключать.
 import * as THREE from 'three';
-import { constellations } from './constellation-data.js?v=37';
-import { openStage } from './stage.js?v=37';
+import { constellations } from './constellation-data.js?v=38';
+import { direction as place3, buffer, figure, starPoints } from './constellations.js?v=38';
+import { openStage } from './stage.js?v=38';
 
 const RAD=Math.PI/180,$=id=>document.getElementById(id);
 let app=null;
 
 // ---------- Созвездия ----------
-// Прямое восхождение и склонение → галактические координаты → направление в сцене.
-const POLE_RA=192.85948*RAD,POLE_DEC=27.12825*RAD,NODE=122.93192*RAD;
-function direction(ra,dec){
- const a=ra*RAD-POLE_RA,d=dec*RAD;
- const b=Math.asin(Math.sin(d)*Math.sin(POLE_DEC)+Math.cos(d)*Math.cos(POLE_DEC)*Math.cos(a));
- const l=NODE-Math.atan2(Math.cos(d)*Math.sin(a),Math.sin(d)*Math.cos(POLE_DEC)-Math.cos(d)*Math.sin(POLE_DEC)*Math.cos(a));
- return new THREE.Vector3(Math.cos(b)*Math.cos(l),Math.sin(b),-Math.cos(b)*Math.sin(l)).applyQuaternion(app.sky.quaternion);
-}
-const FAR=868,names=[];let chart=null,bright=null;
+const direction=(ra,dec)=>place3(ra,dec,app.sky.quaternion);
+const FAR=868,names=[];let chart=null;
 export const constellationList=constellations.map(([name,latin],index)=>({name,latin,index}));
-function lines(list){
- const out=[],stars=new Map();
- for(const c of list)for(const poly of c[4])for(let i=0;i<poly.length;i+=2){
-  const v=direction(poly[i]/10,poly[i+1]/10).multiplyScalar(FAR);stars.set(poly[i]+' '+poly[i+1],v);
-  if(i){out.push(...direction(poly[i-2]/10,poly[i-1]/10).multiplyScalar(FAR),...v);}
- }
- return [out,[...stars.values()].flatMap(v=>[v.x,v.y,v.z])];
-}
-const buffer=list=>new THREE.BufferGeometry().setAttribute('position',new THREE.Float32BufferAttribute(list,3));
 function dot(){
  const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);
  g.addColorStop(0,'#fff');g.addColorStop(.3,'rgba(220,234,255,.8)');g.addColorStop(1,'rgba(150,190,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new THREE.CanvasTexture(c);
@@ -43,11 +28,9 @@ function drawName(n){
 function sizeName(n){const h=17/innerHeight*2*Math.tan(23.5*RAD);n.sprite.scale.set(h*n.canvas.width/n.canvas.height,h,1);}
 function buildConstellations(){
  chart=new THREE.Group();
- const [seg,stars]=lines(constellations);
+ const [seg,stars]=figure(constellations,app.sky.quaternion,FAR);
  const line=new THREE.LineSegments(buffer(seg),new THREE.LineBasicMaterial({color:0x6f9fe8,transparent:true,opacity:.34,depthWrite:false,toneMapped:false}));
- const points=new THREE.Points(buffer(stars),new THREE.PointsMaterial({map:dot(),color:0xdbe8ff,size:4.5,sizeAttenuation:false,transparent:true,opacity:.8,depthWrite:false,toneMapped:false}));
- bright=new THREE.LineSegments(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xbfd8ff,transparent:true,opacity:.95,depthWrite:false,toneMapped:false}));
- bright.visible=false;chart.add(line,points,bright);
+ chart.add(line,starPoints(stars,app.ratio));
  for(const [name,latin,ra,dec] of constellations){
   const sprite=new THREE.Sprite(new THREE.SpriteMaterial({transparent:true,opacity:.62,depthWrite:false,sizeAttenuation:false,toneMapped:false}));
   sprite.position.copy(direction(ra,dec).multiplyScalar(FAR-3));sprite.raycast=()=>{};
@@ -59,13 +42,7 @@ function buildConstellations(){
  new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  addEventListener('resize',()=>names.forEach(sizeName));
 }
-export function showConstellation(index){
- setLayer('constellations',true);
- const c=constellations[index];app.lookTo(direction(c[2],c[3]));
- bright.geometry.dispose();bright.geometry=buffer(lines([c])[0]);bright.visible=true;
- names.forEach((n,i)=>n.sprite.material.opacity=i===index?1:.62);
-}
-export function clearConstellation(){if(bright?.visible){bright.visible=false;names.forEach(n=>n.sprite.material.opacity=.62);}}
+export const showConstellation=index=>openStage('constellation',index);
 
 // ---------- Чёрная дыра ----------
 // Стрелец A* стоит там, где он есть на самом деле: в направлении центра Галактики.

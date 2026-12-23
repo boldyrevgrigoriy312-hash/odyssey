@@ -1,6 +1,6 @@
 // Посадка: настоящие панорамы Марса и Луны, реконструкции Венеры и Титана.
 import * as THREE from 'three';
-import { defineStage, caption, chips, texture, openStage, closeStage } from './stage.js?v=37';
+import { defineStage, caption, chips, texture, openStage, closeStage } from './stage.js?v=38';
 
 const RAD=Math.PI/180;
 // top/bottom — углы над горизонтом, которые занимает снимок; yaw — куда смотреть сначала.

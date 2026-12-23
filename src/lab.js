@@ -1,6 +1,6 @@
 // Жизнь Солнца.
 import * as THREE from 'three';
-import { defineStage, caption, setRange, setPlaying, label, placeLabel, texture, glow, orbit, sky } from './stage.js?v=37';
+import { defineStage, caption, setRange, setPlaying, label, placeLabel, texture, glow, orbit, sky } from './stage.js?v=38';
 
 const lerp=THREE.MathUtils.lerp,RAD=Math.PI/180;
 const ring=(r,color,opacity)=>new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(Array.from({length:240},(_,i)=>new THREE.Vector3(Math.cos(i*1.5*RAD)*r,0,Math.sin(i*1.5*RAD)*r))),new THREE.LineBasicMaterial({color,transparent:true,opacity,toneMapped:false}));

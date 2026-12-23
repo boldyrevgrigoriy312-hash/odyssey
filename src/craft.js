@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
-import { defineStage, caption, chips, glow, orbit, sky, label, placeLabel } from './stage.js?v=37';
+import { defineStage, caption, chips, glow, orbit, sky, label, placeLabel } from './stage.js?v=38';
 
 let loader=null;
 function load(file,done){

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { packed } from './offline.js?v=37';
+import { packed } from './offline.js?v=38';
 
 // ---------- Млечный Путь ----------
 // Панорама: ESO / S. Brunier, CC BY 4.0.
